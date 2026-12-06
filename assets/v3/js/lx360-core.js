@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const BASE = (document.querySelector('meta[name="lx-base"]') || {}).content || "";
-  const DATA = BASE + "/lignox-site-staging/assets/v2/360/data/";
+  const DATA = BASE + "/assets/v2/360/data/";
   const KEY = "lx360.state.v3";
   const fa = n => (n == null || n === "" ? "—" : String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]));
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -23,7 +23,7 @@
   const loadState = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
   const saveState = s => { try { s.updatedAt = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; } };
   async function demoState() {
-    const r = await fetch(BASE + "/lignox-site-staging/assets/v3/data/demo-answers.json"); const j = await r.json();
+    const r = await fetch(BASE + "/assets/v3/data/demo-answers.json"); const j = await r.json();
     return Object.assign({ assessmentId: "LX360-DEMO-0001", createdAt: new Date().toISOString(), demo: true, idx: 0 }, j);
   }
   function compute(D, s) { return window.LX360.computeAll(D.bank, D.registry, D.config, s.intake || {}, s.answers || {}, {}); }

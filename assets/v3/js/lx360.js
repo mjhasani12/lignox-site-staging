@@ -143,7 +143,7 @@
   }
 
   /* ---------- download / consent / email ---------- */
-  function reportUrl() { return C.BASE + "/lignox-site-staging/360/report/" + (S.demo ? "?demo=1" : ""); }
+  function reportUrl() { return C.BASE + "/360/report/" + (S.demo ? "?demo=1" : ""); }
   function viewDownload() {
     R = R || C.compute(D, S); const L = S.lead || {};
     const org = S.intake.org || "سازمان شما";
