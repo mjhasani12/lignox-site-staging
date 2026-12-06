@@ -12,7 +12,7 @@ const ICONS = {
   procurement: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>'
 };
 const av = (a, sm) => `<span class="ag-av${sm ? " ag-av--sm" : ""}" style="--acc:${a.accent}">${ICONS[a.id]}</span>`;
-const stc = a => `<span class="st st--${a.status}">${a.statusLabel}</span>`;
+const stc = a => `<span class="st st-${a.status}">${a.statusLabel}</span>`;
 const nowFa = () => new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 let agent = AGENTS[0];
@@ -32,12 +32,13 @@ function renderSuggestions() {
   $("#suggestions").innerHTML = list.map(s => `<button class="ag-sp${s.primary ? " is-primary" : ""}" data-s="${s.id}">${s.primary ? "<small>سناریوی اصلی</small>" : ""}${esc(s.prompt)}</button>`).join("");
 }
 function renderHead() {
+  renderFlow();
   $("#chatHead").innerHTML = `${av(agent)}<div><b>${agent.name}</b><p>${agent.role}</p></div>${stc(agent)}`;
   $("#sources").innerHTML = agent.sources.map(s => `<span>${esc(s)}</span>`).join("");
 }
 function renderCards() {
   $("#agentCards").innerHTML = AGENTS.map(a => `
-    <article class="ag-card pv-reveal">
+    <article class="ag-card" data-reveal style="--i:${AGENTS.indexOf(a)}">
       <div class="ag-card__h">${av(a)}<div><b>${a.name}</b><div>${stc(a)}</div></div></div>
       <dl>
         <dt>دامنه</dt><dd>${a.card.scope}</dd>
@@ -46,7 +47,7 @@ function renderCards() {
         <dt>محدودیت</dt><dd>${a.card.limit}</dd>
         <dt>نظارت انسانی</dt><dd>${a.card.human}</dd>
       </dl>
-      <button class="pv-btn pv-btn--ghost pv-btn--sm" data-try="${a.id}">امتحان در Playground <span class="arr" aria-hidden="true">←</span></button>
+      <button class="btn btn-ghost btn-sm" data-try="${a.id}">امتحان در Playground <span class="arr" aria-hidden="true">←</span></button>
     </article>`).join("");
 }
 function welcome() {
@@ -79,6 +80,63 @@ function setSteps(steps, state = []) {
   $("#procMobile").innerHTML = `<details><summary><span>فرایند: ${done.toLocaleString("fa-IR")} از ${steps.length.toLocaleString("fa-IR")}</span><span class="bar">${steps.map((_, i) => `<i class="${state[i] || ""}"></i>`).join("")}</span></summary><ol class="ag-steps">${steps.map((s, i) => `<li class="${state[i] || ""}">${esc(s.t)}</li>`).join("")}</ol></details>`;
 }
 
+
+/* ───────── data-flow diagram: packets travel from data sources into the agent ───────── */
+function renderFlow() {
+  const src = agent.sources.slice(0, 3);
+  const ys = [26, 75, 124];
+  const paths = src.map((_, i) => `M170 ${ys[i]} C 128 ${ys[i]}, 118 75, 76 75`);
+  const svg = `<svg viewBox="0 0 280 150" role="presentation">
+    ${paths.map((d, i) => `<path class="fpath" data-p="${i}" d="${d}"/>`).join("")}
+    ${src.map((t, i) => `<g class="fnode" data-n="${i}"><rect x="170" y="${ys[i] - 17}" width="106" height="34" rx="10"/><text x="268" y="${ys[i] + 4.5}" font-size="12" fill="#C9D0D3" text-anchor="start" font-family="Vazirmatn,Tahoma">${esc(t.split(" — ")[0].slice(0, 13))}</text></g>`).join("")}
+    <circle class="fring" cx="52" cy="75" r="26"/>
+    <g class="fcore"><circle cx="52" cy="75" r="24" fill="${agent.accent}" fill-opacity=".25" stroke="${agent.accent}" stroke-width="1.5"/>
+    <g transform="translate(40 63)" color="#fff">${ICONS[agent.id].replace('<svg ', '<svg width="24" height="24" ')}</g></g>
+  </svg>`;
+  ["#flow", "#flowM"].forEach(s => { const el = $(s); if (el) el.innerHTML = svg; });
+}
+function flowBusy(on) { document.querySelectorAll(".ag-flow").forEach(f => f.classList.toggle("busy", on)); }
+function pulse(i) {
+  document.querySelectorAll(".ag-flow").forEach(f => {
+    const p = f.querySelector(`[data-p="${i}"]`), n = f.querySelector(`[data-n="${i}"]`), core = f.querySelector(".fcore");
+    if (!p) return;
+    p.classList.add("hot"); n?.classList.add("hot");
+    if (RM()) { setTimeout(() => { p.classList.remove("hot"); n?.classList.remove("hot"); }, 300); return; }
+    const L = p.getTotalLength();
+    const dots = [0, 120, 240].map(() => { const c = document.createElementNS("http://www.w3.org/2000/svg", "circle"); c.setAttribute("r", "3.2"); c.setAttribute("fill", "#D9B98A"); p.parentNode.appendChild(c); return c; });
+    const t0 = performance.now(), D = 620;
+    (function frame(t) {
+      let alive = false;
+      dots.forEach((c, k) => {
+        const q = (t - t0 - k * 120) / D;
+        if (q < 0) { c.setAttribute("opacity", 0); alive = true; return; }
+        if (q > 1) { c.remove(); return; }
+        alive = true; const pt = p.getPointAtLength(L * q);
+        c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); c.setAttribute("opacity", 1 - q * .3);
+      });
+      if (alive) requestAnimationFrame(frame);
+      else { p.classList.remove("hot"); n?.classList.remove("hot"); core.classList.remove("beat"); void core.getBBox(); core.classList.add("beat"); }
+    })(t0);
+  });
+}
+/* typing into the composer before sending (visible "user typing") */
+async function typeInto(text) {
+  const inp = $("#q");
+  if (RM()) return;
+  inp.value = "";
+  const step = Math.max(12, Math.min(28, 900 / text.length));
+  for (const ch of text) { inp.value += ch; await new Promise(r => setTimeout(r, step)); }
+  await new Promise(r => setTimeout(r, 160));
+  inp.value = "";
+}
+async function stream(el) {
+  const words = el.dataset.text.split(" ");
+  if (RM()) { el.textContent = el.dataset.text; el.classList.add("done"); return; }
+  el.textContent = "";
+  for (let i = 0; i < words.length; i++) { el.textContent += (i ? " " : "") + words[i]; if (i % 2) scrollLog(el); await new Promise(r => setTimeout(r, 34)); }
+  el.classList.add("done");
+}
+
 /* ───────── scenario run ───────── */
 async function runScenario(sc, ctx, userText) {
   if (busy) return;
@@ -100,7 +158,7 @@ async function runScenario(sc, ctx, userText) {
   }
   const steps = [...sc.steps(ctx || {}), { t: "ساخت پاسخ ساختاریافته", d: "جدول، نمودار و اقدام پیشنهادی" }, { t: "انتظار تأیید انسان", d: "" }];
   const state = steps.map(() => "");
-  setSteps(steps, state);
+  setSteps(steps, state); flowBusy(true);
   const th = addMsg("agent", `<div class="thinking" role="status"><b style="font-size:.9rem">در حال تحلیل…</b></div><button class="skip" type="button">نمایش فوری نتیجه</button>`);
   const box = th.querySelector(".thinking");
   let skip = false;
@@ -112,7 +170,8 @@ async function runScenario(sc, ctx, userText) {
     row.className = "thinking__row run";
     row.innerHTML = `<span class="ic" aria-hidden="true"></span><span>${esc(steps[i].t)}…</span>`;
     box.appendChild(row); scrollLog(th);
-    if (!skip) await sleep(520 + Math.random() * 260);
+    if (i < steps.length - 2) { pulse(i % Math.min(3, agent.sources.length)); if (i % 2) setTimeout(() => pulse((i + 1) % Math.min(3, agent.sources.length)), 200); }
+    if (!skip) await sleep(560 + Math.random() * 240);
     row.className = "thinking__row done";
     row.innerHTML = `<span class="ic" aria-hidden="true"></span><span>${esc(steps[i].t)} <small>— ${esc(steps[i].d)}</small></span>`;
     state[i] = "done";
@@ -122,15 +181,16 @@ async function runScenario(sc, ctx, userText) {
   box.querySelector("b").textContent = "تحلیل انجام شد";
   if (my !== run) return;
   await sleep(200);
-  renderAnswer(sc, ctx || {});
+  flowBusy(false);
+  await renderAnswer(sc, ctx || {});
   busy = false; toggleInput(true);
 }
 
-function renderAnswer(sc, ctx) {
+async function renderAnswer(sc, ctx) {
   const blocks = sc.answer(ctx);
   const html = blocks.map(b => {
-    if (b.type === "text") return `<p>${esc(b.v)}</p>`;
-    if (b.type === "table") return `<div class="blk"><h4>${esc(b.title)}</h4><div class="pv-tablewrap"><table class="pv-table"><thead><tr>${b.cols.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r, i) => `<tr class="${b.flag && b.flag[i] ? "flag" : ""}">${r.map((c, j) => `<td${j === 0 ? ' class="n"' : ""}>${esc(c)}${j === 0 && b.flag && b.flag[i] ? '<span class="sr-only"> (در خطر)</span>' : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    if (b.type === "text") return `<p class="stream" data-text="${esc(b.v)}">${esc(b.v)}</p>`;
+    if (b.type === "table") return `<div class="blk"><h4>${esc(b.title)}</h4><div class="pv-tablewrap"><table class="pv-table"><thead><tr>${b.cols.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r, i) => `<tr style="--i:${i}" class="${b.flag && b.flag[i] ? "flag" : ""}">${r.map((c, j) => `<td${j === 0 ? ' class="n"' : ""}>${esc(c)}${j === 0 && b.flag && b.flag[i] ? '<span class="sr-only"> (در خطر)</span>' : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
     if (b.type === "chart") {
       const svg = b.kind === "hbars" ? hbars({ rows: b.rows, unit: b.unit, max: b.max, dark: true, label: b.title }) :
         bars({ labels: b.labels, series: b.series, unit: b.unit, threshold: b.threshold, overColor: b.overColor, dark: true, label: b.title, h: 230 });
@@ -139,26 +199,43 @@ function renderAnswer(sc, ctx) {
     if (b.type === "draft") return `<div class="blk"><h4>${esc(b.title)}</h4><p class="draft">${esc(b.v)}</p></div>`;
     if (b.type === "actions") return `<div class="blk"><h4>اقدام پیشنهادی — نیازمند تأیید انسانی</h4>${b.items.map(a => `
       <div class="act" data-act="${a.id}"><div class="act__t">${esc(a.title)}</div><div class="act__m">مسئول پیشنهادی: ${esc(a.owner)}</div>
-      <div class="act__b"><button class="pv-btn pv-btn--primary pv-btn--sm" data-do="approve">تأیید (نمایشی)</button><button class="pv-btn pv-btn--ghost pv-btn--sm" data-do="edit">ویرایش</button><button class="pv-btn pv-btn--ghost pv-btn--sm" data-do="reject">رد</button></div></div>`).join("")}</div>`;
+      <div class="act__b"><button class="btn btn-primary btn-sm" data-do="approve">تأیید (نمایشی)</button><button class="btn btn-ghost btn-sm" data-do="edit">ویرایش</button><button class="btn btn-ghost btn-sm" data-do="reject">رد</button></div></div>`).join("")}</div>`;
     return "";
   }).join("");
   const m = addMsg("agent", html + `<p style="font-size:.8rem;color:var(--pv-d-faint)">منابع (نمایشی): ${sc.sources.map(esc).join("، ")}</p>`);
+  const blks = [...m.querySelectorAll(".blk")];
+  if (!RM()) blks.forEach(b => { b.style.display = "none"; });
+  for (const p of m.querySelectorAll(".stream")) await stream(p);
+  for (const b of blks) { b.style.display = ""; scrollLog(b); if (!RM()) await new Promise(r => setTimeout(r, 380)); }
   const acts = blocks.find(b => b.type === "actions");
   if (acts) m.querySelectorAll(".act").forEach(el => {
     const a = acts.items.find(x => x.id === el.dataset.act);
     a._vals = Object.fromEntries((a.fields || []).map(f => [f.k, f.v]));
-    el.querySelectorAll("[data-do]").forEach(btn => btn.addEventListener("click", () => openModal(a, btn.dataset.do, el, btn)));
+    el.querySelectorAll("[data-do]").forEach(btn => btn.addEventListener("click", () => openShared(a, btn.dataset.do, el, btn)));
   });
 }
 
-/* ───────── approval modal ───────── */
+/* ───────── approval modal (shared-element transition: action card → modal) ───────── */
+function openShared(a, mode, el, btn) {
+  if (RM()) return openModal(a, mode, el, btn);
+  if (document.startViewTransition) {
+    el.style.viewTransitionName = "lx-act";
+    const vt = document.startViewTransition(() => { el.style.viewTransitionName = ""; openModal(a, mode, el, btn); $("#mBox").style.viewTransitionName = "lx-act"; });
+    vt.finished.finally(() => { $("#mBox").style.viewTransitionName = ""; });
+    return;
+  }
+  const r0 = el.getBoundingClientRect();
+  openModal(a, mode, el, btn);
+  const box = $("#mBox"), r1 = box.getBoundingClientRect();
+  box.animate([{ transform: `translate(${r0.left - r1.left}px,${r0.top - r1.top}px) scale(${r0.width / r1.width},${r0.height / r1.height})`, transformOrigin: "0 0", opacity: .6 }, { transform: "none", transformOrigin: "0 0", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.3,0,0,1)" });
+}
 let lastFocus = null;
 function openModal(a, mode, el, opener) {
   lastFocus = opener;
   const box = $("#mBox");
   const fieldsHtml = (editable) => (a.fields || []).map(f => {
     const v = a._vals[f.k];
-    if (!editable) return `<div><b style="font-size:.85rem">${esc(f.label)}:</b> ${esc(v === "" ? "—" : v)}</div>`;
+    if (!editable) return `<div><b style="font-size:.85rem">${esc(f.label)}:</b> ${esc(v === "" ? "—" : String(v).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]))}</div>`;
     if (f.type === "select") return `<label>${esc(f.label)}<select data-k="${f.k}">${f.options.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
     return `<label>${esc(f.label)}<input data-k="${f.k}" type="${f.type === "number" ? "number" : "text"}" value="${esc(v)}" ${f.type === "number" ? 'min="0" inputmode="numeric"' : 'maxlength="80"'}></label>`;
   }).join("");
@@ -166,15 +243,15 @@ function openModal(a, mode, el, opener) {
     box.innerHTML = `<button class="m-close" data-x aria-label="بستن">×</button><h3 id="mTitle">رد اقدام پیشنهادی</h3><div class="m-meta">${esc(a.title)}</div>
       <div class="m-fields"><label>دلیل رد<select id="rReason"><option>داده یا فرض پیشنهاد درست نیست</option><option>اولویت فعلی سازمان نیست</option><option>نیاز به بررسی بیشتر دارد</option></select></label></div>
       <div class="m-note">رد کردن هم ثبت می‌شود تا ایجنت در پیشنهادهای بعدی آن را در نظر بگیرد (در Sandbox فقط شبیه‌سازی).</div>
-      <div class="m-btns"><button class="pv-btn pv-btn--ink" data-confirm-reject>ثبت رد</button><button class="pv-btn pv-btn--ghost" data-x>انصراف</button></div>`;
+      <div class="m-btns"><button class="btn btn-ink" data-confirm-reject>ثبت رد</button><button class="btn btn-ghost" data-x>انصراف</button></div>`;
   } else {
     const editable = mode === "edit";
     box.innerHTML = `<button class="m-close" data-x aria-label="بستن">×</button><h3 id="mTitle">${editable ? "ویرایش و تأیید اقدام" : "تأیید انسانی اقدام"}</h3>
-      <div class="m-meta">مسئول پیشنهادی: ${esc(a.owner)} · <span class="st st--demo">نمایشی</span></div>
+      <div class="m-meta">مسئول پیشنهادی: ${esc(a.owner)} · <span class="st st-demo">نمایشی</span></div>
       <div class="m-detail">${esc(a.title)}<br><span style="color:var(--pv-muted);font-size:.88rem">${esc(a.detail)}</span></div>
       <div class="m-fields">${fieldsHtml(editable)}</div>
       <div class="m-note">در نسخه واقعی این اقدام به کارتابل مسئول می‌رود و تا تأیید او اجرا نمی‌شود. در Sandbox هیچ داده‌ای تغییر نمی‌کند.</div>
-      <div class="m-btns"><button class="pv-btn pv-btn--primary" data-approve>${editable ? "ذخیره و تأیید (نمایشی)" : "تأیید (نمایشی)"}</button>${editable ? "" : '<button class="pv-btn pv-btn--ghost" data-edit>ویرایش</button>'}<button class="pv-btn pv-btn--ghost" data-reject>رد</button><button class="pv-btn pv-btn--ghost" data-x>انصراف</button></div>`;
+      <div class="m-btns"><button class="btn btn-primary" data-approve>${editable ? "ذخیره و تأیید (نمایشی)" : "تأیید (نمایشی)"}</button>${editable ? "" : '<button class="btn btn-ghost" data-edit>ویرایش</button>'}<button class="btn btn-ghost" data-reject>رد</button><button class="btn btn-ghost" data-x>انصراف</button></div>`;
   }
   const modal = $("#modal");
   modal.hidden = false; document.body.style.overflow = "hidden";
@@ -197,7 +274,15 @@ function openModal(a, mode, el, opener) {
   };
   modal.onclick = e => { if (e.target === modal) closeModal(); };
 }
-function closeModal() { $("#modal").hidden = true; document.body.style.overflow = ""; lastFocus?.focus?.({ preventScroll: true }); }
+function closeModal() {
+  const card = lastFocus?.closest?.(".act");
+  const done = () => { $("#modal").hidden = true; document.body.style.overflow = ""; };
+  if (document.startViewTransition && card && !RM()) {
+    $("#mBox").style.viewTransitionName = "lx-act";
+    const vt = document.startViewTransition(() => { $("#mBox").style.viewTransitionName = ""; done(); card.style.viewTransitionName = "lx-act"; });
+    vt.finished.finally(() => { card.style.viewTransitionName = ""; lastFocus?.focus?.({ preventScroll: true }); });
+  } else { done(); lastFocus?.focus?.({ preventScroll: true }); }
+}
 
 async function decide(a, el, ok, edited, reason) {
   el.classList.add("is-done");
@@ -268,7 +353,7 @@ $("#agentTabs").addEventListener("keydown", e => {
   if (["ArrowLeft", "ArrowDown"].includes(e.key)) i = (i + 1) % ids.length; else if (["ArrowRight", "ArrowUp"].includes(e.key)) i = (i - 1 + ids.length) % ids.length; else return;
   e.preventDefault(); selectAgent(ids[i]); $(`#tab-${ids[i]}`).focus();
 });
-$("#suggestions").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) runScenario(SCENARIOS.find(s => s.id === b.dataset.s)); });
+$("#suggestions").addEventListener("click", async e => { const b = e.target.closest("[data-s]"); if (!b || busy) return; const sc = SCENARIOS.find(s => s.id === b.dataset.s); busy = true; await typeInto(sc.prompt); busy = false; runScenario(sc); });
 $("#agentCards").addEventListener("click", e => { const b = e.target.closest("[data-try]"); if (b) { selectAgent(b.dataset.try); document.querySelector(".ag-play").scrollIntoView({ behavior: RM() ? "auto" : "smooth" }); } });
 $("#form").addEventListener("submit", e => { e.preventDefault(); const v = $("#q").value.trim(); if (!v || busy) return; $("#q").value = ""; handleFree(v); });
 
@@ -278,6 +363,9 @@ function chromeCheck(n = 0) {
   if (real) { document.body.classList.add("lx-chrome-ready"); return; }
   if (n < 20) setTimeout(() => chromeCheck(n + 1), 150);
 }
+/* cursor-aware glow + magnetic primary CTA */
+document.querySelector(".ag-chat").addEventListener("pointermove", e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); });
+document.querySelectorAll(".ag-cta .btn-primary").forEach(b => { b.classList.add("magnet"); b.addEventListener("pointermove", e => { if (RM()) return; const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .25}px)`; }); b.addEventListener("pointerleave", () => { b.style.transform = ""; }); });
 /* reveal */
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
 
@@ -285,6 +373,7 @@ const params = new URLSearchParams(location.search);
 agent = AGENTS.find(a => a.id === params.get("agent")) || AGENTS[0];
 renderTabs(); renderSuggestions(); renderHead(); renderCards(); welcome();
 document.querySelectorAll(".pv-reveal").forEach(el => io ? io.observe(el) : el.classList.add("is-in"));
+window.addEventListener("load", () => window.LX?.init?.(document.getElementById("agentCards")));
 chromeCheck();
 const auto = SCENARIOS.find(s => s.id === params.get("s"));
 if (auto) runScenario(auto, auto.clarify ? CUSTOMERS[params.get("c") || "afra"] : null);

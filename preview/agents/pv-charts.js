@@ -40,14 +40,14 @@ export function bars(opts) {
       const v = s.values[i];
       const xx = gs === 1 ? cx - bw / 2 : cx + bw * (gs / 2 - 1 - j);
       const over = opts.threshold && v > opts.threshold.value && opts.overColor;
-      g += `<rect class="pvc-bar" x="${xx.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(v)).toFixed(1)}" rx="3" fill="${over ? opts.overColor : s.color}"><title>${esc(lab)} — ${esc(s.name)}: ${fa(v)} ${esc(opts.unit || "")}</title></rect>`;
+      g += `<rect class="pvc-bar" style="--i:${i * gs + j}" x="${xx.toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(v)).toFixed(1)}" rx="3" fill="${over ? opts.overColor : s.color}"><title>${esc(lab)} — ${esc(s.name)}: ${fa(v)} ${esc(opts.unit || "")}</title></rect>`;
       if (opts.showValues !== false) g += `<text x="${(xx + bw / 2).toFixed(1)}" y="${(y(v) - 5).toFixed(1)}" font-size="10.5" fill="${txt}" text-anchor="middle">${fa(v)}</text>`;
     });
     g += `<text x="${cx.toFixed(1)}" y="${H - pb + 18}" font-size="11.5" fill="${txt}" text-anchor="middle">${esc(lab)}</text>`;
   });
   if (opts.threshold) {
     const ty = y(opts.threshold.value);
-    g += `<line x1="${pl}" x2="${W - pr}" y1="${ty}" y2="${ty}" stroke="${C.risk}" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+    g += `<line class="pvc-draw" pathLength="1" x1="${W - pr}" x2="${pl}" y1="${ty}" y2="${ty}" stroke="${C.risk}" stroke-width="1.5"/>`;
     g += `<text x="${pl + 2}" y="${ty - 6}" font-size="11" fill="${dark ? "#F4C9BE" : C.risk}" text-anchor="end">${esc(opts.threshold.label)}</text>`;
   }
   // legend
@@ -73,7 +73,7 @@ export function hbars(opts) {
     const yy = 6 + i * rh, bh = Math.min(16, rh - 14), w = span * (r.value / max);
     g += `<text x="${W - pr}" y="${yy + rh / 2 + 4}" font-size="12" fill="${txt}" text-anchor="start">${esc(r.label)}</text>`;
     g += `<rect x="${pl}" y="${yy + (rh - bh) / 2}" width="${span}" height="${bh}" rx="${bh / 2}" fill="${track}"/>`;
-    g += `<rect class="pvc-hbar" x="${(x0 - w).toFixed(1)}" y="${yy + (rh - bh) / 2}" width="${w.toFixed(1)}" height="${bh}" rx="${bh / 2}" fill="${r.color || C.gold}" style="transform-origin:${x0}px 0"><title>${esc(r.label)}: ${fa(r.value)}${esc(opts.unit || "")}</title></rect>`;
+    g += `<rect class="pvc-hbar" data-i="${i}" x="${(x0 - w).toFixed(1)}" y="${yy + (rh - bh) / 2}" width="${w.toFixed(1)}" height="${bh}" rx="${bh / 2}" fill="${r.color || C.gold}" style="--i:${i}"><title>${esc(r.label)}: ${fa(r.value)}${esc(opts.unit || "")}</title></rect>`;
     if (r.target != null) {
       const tx = x0 - span * (r.target / max);
       g += `<line x1="${tx}" x2="${tx}" y1="${yy + 4}" y2="${yy + rh - 4}" stroke="${dark ? "#EEF0F0" : "#0D1316"}" stroke-width="2"/>`;
@@ -120,10 +120,10 @@ export function pareto(opts) {
   items.forEach((it, i) => {
     const cx = W - pr - cw * (i + .5);
     cum += it.value; const p = cum / total * 100; pts.push([cx, yc(p)]);
-    g += `<rect class="pvc-bar" x="${cx - bw / 2}" y="${y(it.value)}" width="${bw}" height="${y(0) - y(it.value)}" rx="3" fill="${p <= 80.5 || i === 0 ? C.gold : C.d3}"><title>${esc(it.label)}: ${fa(it.value)}</title></rect>`;
+    g += `<rect class="pvc-bar" style="--i:${i}" x="${cx - bw / 2}" y="${y(it.value)}" width="${bw}" height="${y(0) - y(it.value)}" rx="3" fill="${p <= 80.5 || i === 0 ? C.gold : C.d3}"><title>${esc(it.label)}: ${fa(it.value)}</title></rect>`;
     g += `<foreignObject x="${cx - cw / 2}" y="${H - pb + 6}" width="${cw}" height="${pb - 6}"><div xmlns="http://www.w3.org/1999/xhtml" style="font:11px/1.45 Vazirmatn,Tahoma;color:#2C363C;text-align:center;direction:rtl">${esc(it.label)}</div></foreignObject>`;
   });
-  g += `<polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${C.d6}" stroke-width="2"/>`;
+  g += `<polyline class="pvc-draw" pathLength="1" points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${C.d6}" stroke-width="2"/>`;
   pts.forEach(p => { g += `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${C.d6}"/>`; });
   return wrapSvg(W, H, opts.label || "نمودار پارتو", g, "pvc-anim");
 }

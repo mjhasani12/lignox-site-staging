@@ -1,7 +1,7 @@
 /* Agent Playground page */
 body.ag{background:var(--pv-night);color:var(--pv-d-text)}
 .ag .gold{color:var(--pv-gold-300)}
-.ag-hero{position:relative;padding:clamp(48px,7vw,96px) 0 clamp(28px,4vw,48px);overflow:hidden}
+.ag-hero{position:relative;padding:clamp(120px,12vw,160px) 0 clamp(28px,4vw,48px);overflow:hidden}
 .ag-hero::before{content:"";position:absolute;inset:-30% -10% auto auto;width:70vw;height:70vw;max-width:900px;max-height:900px;background:radial-gradient(closest-side,rgba(189,144,85,.16),transparent 70%);pointer-events:none;animation:agdrift 20s ease-in-out infinite alternate}
 @keyframes agdrift{to{transform:translate(-6%,8%)}}
 .ag-hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(to bottom,#000,transparent 85%);pointer-events:none}
@@ -142,7 +142,7 @@ body.ag{background:var(--pv-night);color:var(--pv-d-text)}
 .m-fields input,.m-fields select{min-height:44px;border-radius:10px;border:1px solid var(--pv-line-2);padding:0 12px;background:#fff;color:var(--pv-text)}
 .m-fields input:focus,.m-fields select:focus{outline:2px solid var(--pv-gold);outline-offset:1px}
 .m-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.pv-modal__box .pv-btn--ghost{color:var(--pv-text);border-color:var(--pv-line-2)}
+
 .m-close{float:inline-end;background:none;border:0;font-size:1.4rem;line-height:1;cursor:pointer;color:var(--pv-muted);width:40px;height:40px;border-radius:50%}
 .m-close:hover{background:var(--pv-bg-2)}
 
@@ -168,3 +168,51 @@ body.ag{background:var(--pv-night);color:var(--pv-d-text)}
 .pvc-anim .pvc-hbar{transform-box:fill-box;transform-origin:right;animation:growx .6s var(--pv-emph) both}
 @keyframes growy{from{transform:scaleY(0)}}
 @keyframes growx{from{transform:scaleX(0)}}
+
+/* ── Motion choreography (MOTION_MANDATE): live agent simulation ── */
+.ag-flow{position:relative;margin:0 0 12px;border-radius:14px;background:radial-gradient(120% 90% at 0% 50%,rgba(189,144,85,.10),transparent 60%),rgba(0,0,0,.18);border:1px solid var(--pv-d-line)}
+.ag-flow svg{display:block;width:100%;height:auto}
+.ag-flow .fnode rect{fill:var(--pv-night-3);stroke:var(--pv-d-line-2);transition:stroke var(--pv-fast),fill var(--pv-fast)}
+.ag-flow .fnode.hot rect{stroke:var(--pv-gold-300);fill:#2a2a22}
+.ag-flow .fpath{fill:none;stroke:rgba(255,255,255,.12);stroke-width:1.5;stroke-dasharray:3 5}
+.ag-flow .fpath.hot{stroke:rgba(217,185,138,.55);stroke-dasharray:none}
+.ag-flow .fcore{transition:transform .3s var(--pv-emph);transform-box:fill-box;transform-origin:center}
+.ag-flow .fcore.beat{animation:beat .5s var(--pv-emph)}
+@keyframes beat{40%{transform:scale(1.14)}}
+.ag-flow .fring{fill:none;stroke:var(--pv-gold-300);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.ag-flow.busy .fring{animation:ring 1.4s ease-out infinite}
+@keyframes ring{from{opacity:.7;transform:scale(.8)}to{opacity:0;transform:scale(1.6)}}
+.ag-flow--m{display:none;margin:8px 12px 0}
+@media (max-width:1099px){.ag-flow--m{display:block}}
+/* streaming text caret */
+.stream::after{content:"";display:inline-block;width:2px;height:1em;background:var(--pv-gold-300);margin-inline-start:2px;vertical-align:-2px;animation:caret .8s steps(1) infinite}
+.stream.done::after{display:none}
+@keyframes caret{50%{opacity:0}}
+/* table rows assemble from the right (RTL) */
+.blk tbody tr{animation:rowin .5s var(--pv-emph) both;animation-delay:calc(var(--i,0) * 90ms + 120ms)}
+.blk thead tr{animation:rowin .4s var(--pv-emph) both}
+@keyframes rowin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.blk{animation:blkin .55s var(--pv-emph) both}
+@keyframes blkin{from{opacity:0;transform:translateY(14px) scale(.985);clip-path:inset(0 0 40% 0 round 12px)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 12px)}}
+/* chart drawing */
+.pvc-anim .pvc-bar{animation-delay:calc(var(--i,0) * 70ms + 200ms)}
+.pvc-anim .pvc-hbar{animation-delay:calc(var(--i,0) * 80ms + 200ms)}
+.pvc-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s var(--pv-emph) .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.blk tr.flag td:first-child{transition:box-shadow .4s}
+/* step rail */
+.ag-steps{position:relative}
+.ag-steps li.done{animation:stepok .4s var(--pv-emph)}
+@keyframes stepok{0%{transform:translateX(6px)}100%{transform:none}}
+/* cursor-aware glow on panels */
+.ag-chat,.ag-side,.ag-proc{position:relative}
+.ag-chat::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(189,144,85,.07),transparent 60%);z-index:0}
+.ag-chat > *{position:relative;z-index:1}
+/* action card shared element */
+::view-transition-group(lx-act){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,0,0,1)}
+::view-transition-old(lx-act),::view-transition-new(lx-act){height:100%;object-fit:cover}
+.act{transition:transform var(--pv-fast),border-color var(--pv-fast)}
+.act:hover{transform:translateY(-2px);border-color:var(--pv-gold-300)}
+.btn-primary.magnet{transition:transform .25s var(--pv-ease)}
+@media (prefers-reduced-motion:reduce){.pvc-draw{stroke-dashoffset:0;animation:none}.blk,.blk tbody tr{animation:none}.ag-flow.busy .fring{animation:none}}
+html.lx-reduce .pvc-draw{stroke-dashoffset:0;animation:none}
