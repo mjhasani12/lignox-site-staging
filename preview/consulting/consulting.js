@@ -92,8 +92,9 @@ function makeState(svg){
   function render(p,now){P=p;pin.style.setProperty('--jp',p.toFixed(4));setStep(Math.min(5,Math.floor(p*6)));var e=stateFor(p,now||performance.now());name.textContent=e>.6?'وضعیت مطلوب':e>.05?'در حال گذار':'وضعیت فعلی';meter.style.setProperty('--jm',(.15+.85*Math.min(1,p*1.05)).toFixed(3))}
   function measure(){var r=pin.getBoundingClientRect(),span=r.height-innerHeight;return span>0?Math.max(0,Math.min(1,-r.top/span)):0}
   if(pinned){
-    if(window.ScrollTrigger){ScrollTrigger.create({trigger:pin,start:'top top',end:'bottom bottom',onUpdate:function(st){render(st.progress)}})}
-    else addEventListener('scroll',function(){render(measure())},{passive:true});
+    var onS=function(){render(measure())};addEventListener('scroll',onS,{passive:true});
+    // upgrade to shared GSAP ScrollTrigger (synced with Lenis) once motion.js has loaded it
+    if(window.LX&&LX.ready)LX.ready.then(function(o){if(o&&o.ScrollTrigger&&!o.reduced){removeEventListener('scroll',onS);o.ScrollTrigger.create({trigger:pin,start:'top top',end:'bottom bottom',scrub:true,onUpdate:function(st){render(st.progress)}});o.ScrollTrigger.refresh()}});
     // keep idle motion (packets, wobble) alive only while visible
     var vis=false;new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(pin);
     (function tick(now){if(vis&&!d.hidden)stateFor(P,now);requestAnimationFrame(tick)})(0);
@@ -256,4 +257,22 @@ var G=(function(){
     st.textContent='پیش‌نمایش: فرم معتبر است. در نسخه نهایی، درخواست از طریق سرور امن LignoX ثبت و وضعیت ارسال همین‌جا نمایش داده می‌شود. اکنون چیزی ارسال نشد.';
   });
 })();
+
+/* ---------- entrance choreography via shared GSAP (static when reduced) ---------- */
+if(window.LX&&LX.motion)LX.motion(function(gsap,ST){
+  var tl=gsap.timeline({defaults:{ease:'power3.out'}});
+  tl.from('.hero .eyebrow',{y:16,opacity:0,duration:.5})
+    .from('.hero h1',{y:40,opacity:0,clipPath:'inset(0 0 100% 0)',duration:.9},'-=.25')
+    .from('.hero .lead',{y:20,opacity:0,duration:.6},'-=.5')
+    .from('.hero .btn-row > *',{y:18,opacity:0,stagger:.08,duration:.5},'-=.35')
+    .from('#state',{y:40,scale:.94,opacity:0,duration:1},'-=.9')
+    .from('#state .sr',{x:30,opacity:0,stagger:.08,duration:.5},'-=.5');
+  if(ST){
+    ST.batch('.svc',{start:'top 88%',once:true,onEnter:function(b){gsap.from(b,{y:46,rotate:-1.5,opacity:0,stagger:.07,duration:.7,ease:'power3.out'})}});
+    gsap.from('.lane-c',{x:60,opacity:0,duration:.8,scrollTrigger:{trigger:'.lanes',start:'top 80%'}});
+    gsap.from('.lane-s',{x:-60,opacity:0,duration:.8,scrollTrigger:{trigger:'.lanes',start:'top 80%'}});
+    gsap.from('.stations li',{x:24,opacity:0,stagger:.06,duration:.45,scrollTrigger:{trigger:'.lanes',start:'top 75%'}});
+    gsap.from('.rm-tabs button',{y:24,opacity:0,stagger:.06,duration:.5,scrollTrigger:{trigger:'.rm-tabs',start:'top 85%'}});
+  }
+});
 })();
