@@ -7,9 +7,8 @@ function $$(s,c){return [].slice.call((c||d).querySelectorAll(s))}
 function el(tag,attrs,parent){var e=d.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 
-/* ---------- HERO: current state -> desired state ---------- */
-(function(){
-  var fig=$('#state'),svg=$('#state-svg');if(!svg)return;
+/* ---------- ORG STATE VISUAL (shared by hero + pinned journey) ---------- */
+function makeState(svg){
   var names=['فروش','برنامه‌ریزی','تولید','انبار','خرید','کیفیت','مدیریت'];
   var chaos=[[120,70],[420,300],[300,95],[75,250],[470,150],[230,330],[350,215]];
   var cx=280,cy=200,R=150,order=names.map(function(_,i){var a=-Math.PI/2+i*2*Math.PI/names.length;return [cx+R*Math.cos(a)*1.18,cy+R*Math.sin(a)]});
@@ -19,28 +18,35 @@ function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
   var ring=names.map(function(){return el('path',{class:'rg'},gR)});
   var spokes=names.map(function(){return el('line',{class:'sp'},gS)});
   var hub=el('g',{class:'hub'},svg);el('circle',{r:46},hub);var ht=el('text',{'text-anchor':'middle',dy:5},hub);ht.textContent='داده مشترک';
-  var nodes=names.map(function(n){var g=el('g',{class:'nd'},svg);var w=n.length*9+34;el('rect',{x:-w/2,y:-19,width:w,height:38,rx:10},g);var t=el('text',{'text-anchor':'middle',dy:5},g);t.textContent=n;var wv=el('circle',{class:'warn',r:5,cx:w/2-6,cy:-15},g);return {g:g,w:wv}});
-  var packets=[0,2,4].map(function(){return el('circle',{class:'pk',r:4},gP)});
-  var t=0,target=1,auto=!LXP.reduced(),hold=0,last=0,phaseEl=$('[data-now]',fig),rng=$('#state-range'),play=$('.play',fig);
-  function draw(now){
-    var e=ease(t),j=(1-e),pos=nodes.map(function(n,i){var wob=auto?Math.sin(now/600+i*1.7)*5*j:0;return [chaos[i][0]+(order[i][0]-chaos[i][0])*e+wob,chaos[i][1]+(order[i][1]-chaos[i][1])*e+wob*.6]});
-    nodes.forEach(function(n,i){n.g.setAttribute('transform','translate('+pos[i][0].toFixed(1)+','+pos[i][1].toFixed(1)+')');n.w.setAttribute('opacity',(i===2||i===3||i===6||i===0?j:0).toFixed(2))});
-    cl.forEach(function(p,k){var a=pos[p[0]],b=pos[p[1]],mx=(a[0]+b[0])/2+(k%2?60:-60)*j,my=(a[1]+b[1])/2+(k%3?-40:40)*j;clines[k].setAttribute('d','M'+a[0]+','+a[1]+' Q'+mx+','+my+' '+b[0]+','+b[1]);clines[k].setAttribute('opacity',(j*.9).toFixed(2))});
+  var nodes=names.map(function(n){var g=el('g',{class:'nd'},svg);var w=n.length*9+34;var sc=el('rect',{class:'scan',x:-w/2-6,y:-25,width:w+12,height:50,rx:14,opacity:0},g);el('rect',{x:-w/2,y:-19,width:w,height:38,rx:10},g);var t=el('text',{'text-anchor':'middle',dy:5},g);t.textContent=n;var wv=el('circle',{class:'warn',r:5,cx:w/2-6,cy:-15},g);return {g:g,w:wv,sc:sc}});
+  var packets=[0,2,4,5].map(function(){return el('circle',{class:'pk',r:4},gP)});
+  var bad={0:1,2:1,4:1};
+  // o: {t:0..1 morph, warn:0..1, scan:0..1 (index sweep), badLinks:0..1, wobble:bool, flow:bool}
+  return function draw(o,now){
+    var e=ease(Math.max(0,Math.min(1,o.t))),j=1-e;
+    var pos=nodes.map(function(n,i){var wob=o.wobble?Math.sin(now/600+i*1.7)*5*j:0;return [chaos[i][0]+(order[i][0]-chaos[i][0])*e+wob,chaos[i][1]+(order[i][1]-chaos[i][1])*e+wob*.6]});
+    nodes.forEach(function(n,i){n.g.setAttribute('transform','translate('+pos[i][0].toFixed(1)+','+pos[i][1].toFixed(1)+')');n.w.setAttribute('opacity',((i===2||i===3||i===6||i===0)?(o.warn===undefined?j:o.warn*j):0).toFixed(2));
+      var sc=o.scan===undefined?0:Math.max(0,1-Math.abs(o.scan*7-i-.5)*1.2);n.sc.setAttribute('opacity',sc.toFixed(2))});
+    cl.forEach(function(p,k){var a=pos[p[0]],b=pos[p[1]],mx=(a[0]+b[0])/2+(k%2?60:-60)*j,my=(a[1]+b[1])/2+(k%3?-40:40)*j;clines[k].setAttribute('d','M'+a[0]+','+a[1]+' Q'+mx+','+my+' '+b[0]+','+b[1]);clines[k].setAttribute('opacity',(j*.9).toFixed(2));clines[k].classList.toggle('bad',!!(bad[k]&&o.badLinks>.5))});
     spokes.forEach(function(s,i){s.setAttribute('x1',pos[i][0]);s.setAttribute('y1',pos[i][1]);s.setAttribute('x2',cx);s.setAttribute('y2',cy);s.setAttribute('opacity',Math.max(0,(e-.35)/.65).toFixed(2))});
     ring.forEach(function(r,i){var a=pos[i],b=pos[(i+1)%names.length];r.setAttribute('d','M'+a[0]+','+a[1]+' L'+b[0]+','+b[1]);r.setAttribute('opacity',Math.max(0,(e-.6)/.4).toFixed(2))});
-    hub.setAttribute('transform','translate('+cx+','+cy+') scale('+(.2+.8*e).toFixed(3)+')');hub.setAttribute('opacity',e.toFixed(2));
-    packets.forEach(function(p,k){var i=[0,2,4][k];var f=((now/1400)+k*.33)%1;var a=pos[i];p.setAttribute('cx',a[0]+(cx-a[0])*f);p.setAttribute('cy',a[1]+(cy-a[1])*f);p.setAttribute('opacity',(e>.95&&auto)?1:0)});
-    var ph=t>.5?'b':'a';if(fig.dataset.phase!==ph){fig.dataset.phase=ph;phaseEl.textContent=ph==='b'?'وضعیت مطلوب':'وضعیت فعلی'}
-    rng.value=Math.round(t*100);
-  }
-  var visible=true;
+    hub.setAttribute('transform','translate('+cx+','+cy+') scale('+(.2+.8*e).toFixed(3)+')');hub.setAttribute('opacity',(o.hub!==undefined?Math.max(o.hub,e):e).toFixed(2));
+    packets.forEach(function(p,k){var i=[0,2,4,5][k];var f=((now/1400)+k*.25)%1;var a=pos[i];p.setAttribute('cx',a[0]+(cx-a[0])*f);p.setAttribute('cy',a[1]+(cy-a[1])*f);p.setAttribute('opacity',(e>.95&&o.flow)?1:0)});
+    return e;
+  };
+}
+
+/* ---------- HERO: autoplay morph + scrub ---------- */
+(function(){
+  var fig=$('#state'),svg=$('#state-svg');if(!svg)return;
+  var draw=makeState(svg);
+  var t=0,target=1,auto=!LXP.reduced(),hold=0,last=0,phaseEl=$('[data-now]',fig),rng=$('#state-range'),play=$('.play',fig),visible=true;
   if('IntersectionObserver' in window)new IntersectionObserver(function(es){visible=es[0].isIntersecting},{}).observe(fig);
   function loop(now){
     var dt=Math.min(64,now-(last||now));last=now;
-    if(auto&&visible&&!d.hidden){
-      if(hold>0)hold-=dt;else{t+= (target?1:-1)*dt/1700;if(t>=1){t=1;target=0;hold=3200}else if(t<=0){t=0;target=1;hold=2200}}
-    }
-    draw(now);requestAnimationFrame(loop);
+    if(auto&&visible&&!d.hidden){if(hold>0)hold-=dt;else{t+=(target?1:-1)*dt/1700;if(t>=1){t=1;target=0;hold=3200}else if(t<=0){t=0;target=1;hold=2200}}}
+    if(visible){draw({t:t,wobble:auto,flow:auto},now);var ph=t>.5?'b':'a';if(fig.dataset.phase!==ph){fig.dataset.phase=ph;phaseEl.textContent=ph==='b'?'وضعیت مطلوب':'وضعیت فعلی'}rng.value=Math.round(t*100)}
+    requestAnimationFrame(loop);
   }
   function setAuto(v){auto=v;play.setAttribute('aria-pressed',v);play.setAttribute('aria-label',v?'توقف حرکت':'پخش حرکت')}
   play.addEventListener('click',function(){setAuto(!auto)});
@@ -48,75 +54,58 @@ function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
   d.addEventListener('lx:motion',function(){if(LXP.reduced())setAuto(false)});
   if(LXP.reduced()){t=1;setAuto(false)}else hold=1600;
   requestAnimationFrame(loop);
+  // magnetic primary CTA + cursor glow (pointer devices only)
+  if(!LXP.reduced()&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+    $$('.hero .btn-primary').forEach(function(b){b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.18).toFixed(1)+'px,'+((e.clientY-r.top-r.height/2)*.28).toFixed(1)+'px)'});b.addEventListener('pointerleave',function(){b.style.transform=''})});
+    var hero=$('.hero');hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();hero.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');hero.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%')});
+  }
 })();
 
-/* ---------- JOURNEY: sticky storytelling ---------- */
+/* ---------- JOURNEY: pinned cinematic (desktop) / sliding cards (mobile) ---------- */
 (function(){
-  var svg=$('#j-svg');if(!svg)return;
-  var X=function(s){return s};
-  var scenes=[
-   // 0 شناخت سازمان — org map
-   '<g class="g">'+
-     '<path class="dr" style="--len:520" d="M240 74V110M90 110H390M90 110V140M240 110V140M390 110V140" stroke="#5D6870" stroke-width="1.5" fill="none"/>'+
-     box(180,34,120,40,'مدیریت',0)+box(30,140,120,40,'فروش',1)+box(180,140,120,40,'تولید',2)+box(330,140,120,40,'انبار',3)+
-     [60,120,210,270,360,420].map(function(x,i){return '<circle class="a" style="--i:'+(4+i)+'" cx="'+x+'" cy="232" r="11" fill="#18232A" stroke="#98A4AA"/>'}).join('')+
-     '<g class="a" style="--i:9"><circle class="pulse" cx="300" cy="200" r="34" fill="none" stroke="#D9B98A" stroke-width="2.5"/><path d="M324 224l26 26" stroke="#D9B98A" stroke-width="5" stroke-linecap="round"/></g>'+
-     cap('نقشه واحدها و جریان اطلاعات')+'</g>',
-   // 1 کشف مشکلات
-   '<g class="g">'+
-     '<path d="M240 74V110M90 110H390M90 110V140M240 110V140M390 110V140" stroke="#5D6870" stroke-width="1.5" fill="none"/>'+
-     box(180,34,120,40,'مدیریت',0)+box(30,140,120,40,'فروش',0)+box(180,140,120,40,'تولید',0,1)+box(330,140,120,40,'انبار',0,1)+
-     '<path class="dr" style="--len:200" d="M150 196 Q 165 250 210 196" stroke="#E07A62" stroke-width="2" stroke-dasharray="5 5" fill="none"/>'+
-     warn(300,140,1)+warn(450,140,2)+warn(180,258,3)+
-     '<text class="a" style="--i:3" x="180" y="290" text-anchor="middle">اطلاعات سفارش نمی‌رسد</text>'+
-     '<text class="a" style="--i:4" x="380" y="212" text-anchor="middle">کسری مواد</text>'+
-     '<text class="a" style="--i:4" x="240" y="212" text-anchor="middle">تأخیر</text>'+
-     cap('نشانه‌ها، همراه با شواهد')+'</g>',
-   // 2 تحلیل دلایل — fishbone
-   '<g class="g">'+
-     '<path class="dr" style="--len:330" d="M50 180H370" stroke="#D9B98A" stroke-width="3" fill="none"/>'+
-     '<path class="dr" style="--len:500" d="M110 90L160 180M250 90L300 180M110 270L160 180M250 270L300 180" stroke="#98A4AA" stroke-width="1.8" fill="none"/>'+
-     '<g class="a" style="--i:2"><rect x="372" y="150" width="96" height="60" rx="12" fill="#B4442E" opacity=".9"/><text x="420" y="176" text-anchor="middle" fill="#fff">تأخیر</text><text x="420" y="198" text-anchor="middle" fill="#fff">تحویل</text></g>'+
-     lab(110,78,'ظرفیت',3)+lab(250,78,'مواد',4)+lab(110,296,'اطلاعات',5)+lab(250,296,'روش',6)+
-     '<text class="a" style="--i:7" x="215" y="164" text-anchor="middle" font-size="12">فرضیه ← شواهد</text>'+
-     cap('ریشه‌ها فرضیه‌اند تا با داده تأیید شوند')+'</g>',
-   // 3 طراحی راهکار — three lanes
-   '<g class="g">'+
-     lane(330,'مدیریتی','#4F7385',0)+lane(180,'فرایندی','#7A8F6A',1)+lane(30,'نرم‌افزاری','#BD9055',2)+
-     [[330,0],[330,1],[180,0],[180,1],[180,2],[30,1]].map(function(p,i){return '<rect class="a" style="--i:'+(3+i)+'" x="'+(p[0]+10)+'" y="'+(96+p[1]*52)+'" width="100" height="40" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/>'}).join('')+
-     '<text class="a" style="--i:9" x="90" y="186" text-anchor="middle" font-size="12">فقط اگر لازم باشد</text>'+
-     cap('نقشه راه ۳۰ / ۹۰ / ۱۸۰ / ۳۶۵ روزه')+'</g>',
-   // 4 اجرا — gantt
-   '<g class="g">'+
-     [[0,380,90,'#4F7385'],[1,330,110,'#7A8F6A'],[2,290,90,'#BD9055'],[3,240,150,'#4F7385'],[4,190,120,'#BD9055'],[5,120,110,'#4F7385']].map(function(b){return '<rect class="bar" style="--i:'+b[0]+'" x="'+(b[1]-b[2]+60)+'" y="'+(60+b[0]*38)+'" width="'+b[2]+'" height="22" rx="6" fill="'+b[3]+'"/>'}).join('')+
-     '<path class="dr" style="--len:300" d="M60 40V290" stroke="#5D6870" stroke-dasharray="3 4" fill="none"/>'+
-     '<text class="a" style="--i:6" x="60" y="34" text-anchor="middle" font-size="12">امروز</text>'+
-     cap('اجرای مرحله‌ای، با پایش هفتگی')+'</g>',
-   // 5 اندازه‌گیری — KPI line
-   '<g class="g">'+
-     '<path d="M40 280H450M40 280V50" stroke="#5D6870" fill="none"/>'+
-     '<path d="M40 110H450" stroke="#D9B98A" stroke-dasharray="6 6" fill="none"/><text x="446" y="100" text-anchor="end" font-size="12" fill="#D9B98A">هدف</text>'+
-     '<path class="dr" style="--len:520" d="M450 240L380 232L310 214L240 190L170 160L100 136L50 124" stroke="#BD9055" stroke-width="3" fill="none" stroke-linejoin="round"/>'+
-     [[450,240],[380,232],[310,214],[240,190],[170,160],[100,136]].map(function(p,i){return '<circle class="a" style="--i:'+(3+i)+'" cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#D9B98A"/>'}).join('')+
-     '<text class="a" style="--i:8" x="250" y="306" text-anchor="middle" font-size="12">شاخص نمونه: درصد تحویل به‌موقع (داده نمایشی)</text>'+
-     cap('اثر واقعی، سنجیده با شاخص')+'</g>'
-  ];
+  var pin=$('#j-pin');if(!pin)return;
   function box(x,y,w,h,t,i,bad){return '<g class="a" style="--i:'+i+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="#18232A" stroke="'+(bad?'#E07A62':'rgba(255,255,255,.2)')+'"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" text-anchor="middle">'+t+'</text></g>'}
   function warn(x,y,i){return '<g class="a" style="--i:'+i+'"><circle class="pulse" cx="'+x+'" cy="'+y+'" r="11" fill="#B4442E"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" fill="#fff" font-size="14">!</text></g>'}
   function lab(x,y,t,i){return '<text class="a" style="--i:'+i+'" x="'+x+'" y="'+y+'" text-anchor="middle" fill="#EEF0F0">'+t+'</text>'}
   function lane(x,t,c,i){return '<g class="a" style="--i:'+i+'"><rect x="'+x+'" y="40" width="120" height="260" rx="12" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.1)"/><rect x="'+x+'" y="40" width="120" height="40" rx="12" fill="'+c+'"/><text x="'+(x+60)+'" y="66" text-anchor="middle" fill="'+(c==='#BD9055'?'#0D1316':'#fff')+'">'+t+'</text></g>'}
   function cap(t){return '<text x="240" y="348" text-anchor="middle" fill="#98A4AA" font-size="12">'+t+'</text>'}
-  svg.innerHTML=scenes.join('');
-  var gs=$$('.g',svg),steps=$$('.j-step'),dots=$$('.j-dots li'),cur=-1;
-  function set(i){if(i===cur)return;cur=i;gs.forEach(function(g,k){g.classList.toggle('on',k===i)});steps.forEach(function(s,k){s.classList.toggle('on',k===i)});dots.forEach(function(s,k){s.classList.toggle('on',k===i);s.classList.toggle('done',k<i)})}
-  set(0);
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)set(+e.target.dataset.i)})},{rootMargin:'-45% 0px -45% 0px'});
-    steps.forEach(function(s){io.observe(s)});
+  var scenes=[
+   '<path class="dr" style="--len:520" d="M240 74V110M90 110H390M90 110V140M240 110V140M390 110V140" stroke="#5D6870" stroke-width="1.5" fill="none"/>'+box(180,34,120,40,'مدیریت',0)+box(30,140,120,40,'فروش',1)+box(180,140,120,40,'تولید',2)+box(330,140,120,40,'انبار',3)+[60,120,210,270,360,420].map(function(x,i){return '<circle class="a" style="--i:'+(4+i)+'" cx="'+x+'" cy="232" r="11" fill="#18232A" stroke="#98A4AA"/>'}).join('')+'<g class="a" style="--i:9"><circle class="pulse" cx="300" cy="200" r="34" fill="none" stroke="#D9B98A" stroke-width="2.5"/><path d="M324 224l26 26" stroke="#D9B98A" stroke-width="5" stroke-linecap="round"/></g>'+cap('نقشه واحدها و جریان اطلاعات'),
+   '<path d="M240 74V110M90 110H390M90 110V140M240 110V140M390 110V140" stroke="#5D6870" stroke-width="1.5" fill="none"/>'+box(180,34,120,40,'مدیریت',0)+box(30,140,120,40,'فروش',0)+box(180,140,120,40,'تولید',0,1)+box(330,140,120,40,'انبار',0,1)+'<path class="dr" style="--len:200" d="M150 196 Q 165 250 210 196" stroke="#E07A62" stroke-width="2" stroke-dasharray="5 5" fill="none"/>'+warn(300,140,1)+warn(450,140,2)+warn(180,258,3)+'<text class="a" style="--i:3" x="180" y="290" text-anchor="middle">اطلاعات سفارش نمی‌رسد</text><text class="a" style="--i:4" x="380" y="212" text-anchor="middle">کسری مواد</text><text class="a" style="--i:4" x="240" y="212" text-anchor="middle">تأخیر</text>'+cap('نشانه‌ها، همراه با شواهد'),
+   '<path class="dr" style="--len:330" d="M50 180H370" stroke="#D9B98A" stroke-width="3" fill="none"/><path class="dr" style="--len:500" d="M110 90L160 180M250 90L300 180M110 270L160 180M250 270L300 180" stroke="#98A4AA" stroke-width="1.8" fill="none"/><g class="a" style="--i:2"><rect x="372" y="150" width="96" height="60" rx="12" fill="#B4442E" opacity=".9"/><text x="420" y="176" text-anchor="middle" fill="#fff">تأخیر</text><text x="420" y="198" text-anchor="middle" fill="#fff">تحویل</text></g>'+lab(110,78,'ظرفیت',3)+lab(250,78,'مواد',4)+lab(110,296,'اطلاعات',5)+lab(250,296,'روش',6)+'<text class="a" style="--i:7" x="215" y="164" text-anchor="middle" font-size="12">فرضیه ← شواهد</text>'+cap('ریشه‌ها فرضیه‌اند تا با داده تأیید شوند'),
+   lane(330,'مدیریتی','#4F7385',0)+lane(180,'فرایندی','#7A8F6A',1)+lane(30,'نرم‌افزاری','#BD9055',2)+[[330,0],[330,1],[180,0],[180,1],[180,2],[30,1]].map(function(p,i){return '<rect class="a" style="--i:'+(3+i)+'" x="'+(p[0]+10)+'" y="'+(96+p[1]*52)+'" width="100" height="40" rx="8" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/>'}).join('')+'<text class="a" style="--i:9" x="90" y="186" text-anchor="middle" font-size="12">فقط اگر لازم باشد</text>'+cap('نقشه راه ۳۰ / ۹۰ / ۱۸۰ / ۳۶۵ روزه'),
+   [[0,380,90,'#4F7385'],[1,330,110,'#7A8F6A'],[2,290,90,'#BD9055'],[3,240,150,'#4F7385'],[4,190,120,'#BD9055'],[5,120,110,'#4F7385']].map(function(b){return '<rect class="bar" style="--i:'+b[0]+'" x="'+(b[1]-b[2]+60)+'" y="'+(60+b[0]*38)+'" width="'+b[2]+'" height="22" rx="6" fill="'+b[3]+'"/>'}).join('')+'<path class="dr" style="--len:300" d="M60 40V290" stroke="#5D6870" stroke-dasharray="3 4" fill="none"/><text class="a" style="--i:6" x="60" y="34" text-anchor="middle" font-size="12">امروز</text>'+cap('اجرای مرحله‌ای، با پایش هفتگی'),
+   '<path d="M40 280H450M40 280V50" stroke="#5D6870" fill="none"/><path d="M40 110H450" stroke="#D9B98A" stroke-dasharray="6 6" fill="none"/><text x="446" y="100" text-anchor="end" font-size="12" fill="#D9B98A">هدف</text><path class="dr" style="--len:520" d="M450 240L380 232L310 214L240 190L170 160L100 136L50 124" stroke="#BD9055" stroke-width="3" fill="none" stroke-linejoin="round"/>'+[[450,240],[380,232],[310,214],[240,190],[170,160],[100,136]].map(function(p,i){return '<circle class="a" style="--i:'+(3+i)+'" cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#D9B98A"/>'}).join('')+'<text class="a" style="--i:8" x="250" y="306" text-anchor="middle" font-size="12">شاخص نمونه: درصد تحویل به‌موقع (داده نمایشی)</text>'+cap('اثر واقعی، سنجیده با شاخص')
+  ];
+  var minis=$$('.j-mini',pin);minis.forEach(function(s){s.innerHTML=scenes[+s.dataset.scene]});
+  var steps=$$('.j-step',pin),stations=$$('.j-path li',pin),stateSvg=$('#j-state-svg'),name=$('.j-state-name',pin),meter=$('.j-meter',pin);
+  var draw=makeState(stateSvg),H=d.documentElement,cur=-1,P=0;
+  var desk=matchMedia('(min-width:960px)');
+  function mode(){var pinned=desk.matches&&!LXP.reduced();H.classList.toggle('j-pinned',pinned);H.classList.toggle('js-motion',!LXP.reduced());return pinned}
+  var pinned=mode();
+  function setStep(i){if(i===cur)return;cur=i;steps.forEach(function(s,k){s.classList.toggle('on',k===i);s.classList.toggle('past',k<i)});minis.forEach(function(m,k){if(pinned)m.classList.toggle('on',k===i)});stations.forEach(function(s,k){s.classList.toggle('on',k===i);s.classList.toggle('done',k<i)})}
+  // scroll progress p (0..1) → path draws, step changes, org state morphs
+  function stateFor(p,now){
+    var seg=p*6,t=Math.max(0,Math.min(1,(seg-3.2)/2.2));
+    return draw({t:t,scan:seg<1.2?seg/1.2:undefined,warn:Math.min(1,Math.max(0,seg-0.8)*1.5),badLinks:seg>2&&seg<3.6?1:0,hub:seg>3?Math.min(1,(seg-3)*1.2)*.6:0,wobble:t<1,flow:true},now);
   }
-  var sec=$('#journey'),fr=$('.j-frame');
-  function prog(){var r=sec.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,(vh*.5-r.top)/(r.height-vh*.5)));fr.style.setProperty('--jp',p.toFixed(3))}
-  addEventListener('scroll',prog,{passive:true});addEventListener('resize',prog);prog();
+  function render(p,now){P=p;pin.style.setProperty('--jp',p.toFixed(4));setStep(Math.min(5,Math.floor(p*6)));var e=stateFor(p,now||performance.now());name.textContent=e>.6?'وضعیت مطلوب':e>.05?'در حال گذار':'وضعیت فعلی';meter.style.setProperty('--jm',(.15+.85*Math.min(1,p*1.05)).toFixed(3))}
+  function measure(){var r=pin.getBoundingClientRect(),span=r.height-innerHeight;return span>0?Math.max(0,Math.min(1,-r.top/span)):0}
+  if(pinned){
+    if(window.ScrollTrigger){ScrollTrigger.create({trigger:pin,start:'top top',end:'bottom bottom',onUpdate:function(st){render(st.progress)}})}
+    else addEventListener('scroll',function(){render(measure())},{passive:true});
+    // keep idle motion (packets, wobble) alive only while visible
+    var vis=false;new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(pin);
+    (function tick(now){if(vis&&!d.hidden)stateFor(P,now);requestAnimationFrame(tick)})(0);
+    render(measure());
+  }else{
+    setStep(-1);
+    if('IntersectionObserver' in window&&!LXP.reduced()){
+      var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var s=e.target;s.classList.add('seen');$('.j-mini',s).classList.add('on');io.unobserve(s)}})},{rootMargin:'0px 0px -15% 0px'});
+      steps.forEach(function(s){io.observe(s)});
+    }else{steps.forEach(function(s){s.classList.add('seen')});minis.forEach(function(m){m.classList.add('on')})}
+  }
+  desk.addEventListener('change',function(){location.reload()});
 })();
 
 /* ---------- SERVICES: symptom picker ---------- */
@@ -165,7 +154,7 @@ var G=(function(){
   var defs=el('defs',{},svg),mk=el('marker',{id:'arr',viewBox:'0 0 8 8',refX:'7',refY:'4',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M0 0L8 4L0 8z',fill:'#2C363C'},mk);
   var mk2=el('marker',{id:'arr2',viewBox:'0 0 8 8',refX:'7',refY:'4',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M0 0L8 4L0 8z',fill:'#86622F'},mk2);
   function endpoint(id){var a=acts[id],sid=stageOf[id];if(!types[a.ty])return null;if(!open[sid])return g.querySelector('[data-sum="'+sid+'"]');return g.querySelector('.bar[data-aid="'+id+'"]')}
-  function drawDeps(){
+  function drawDeps(anim){
     var gr=g.getBoundingClientRect();svg.setAttribute('width',g.scrollWidth);svg.setAttribute('height',g.scrollHeight);
     var out='';
     Object.keys(acts).forEach(function(id){var a=acts[id];a.dep.forEach(function(p){
@@ -179,6 +168,7 @@ var G=(function(){
     })});
     $$('path:not(defs path)',svg).forEach(function(p){if(p.parentNode===svg)p.remove()});
     svg.insertAdjacentHTML('beforeend',out);
+    if(anim&&!LXP.reduced()&&svg.animate){$$('path',svg).forEach(function(p,i){if(p.parentNode!==svg)return;var L=p.getTotalLength();p.style.strokeDasharray=L;p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:520,delay:i*35,easing:'cubic-bezier(.2,.7,.15,1)',fill:'backwards'})})}
   }
   function chain(id){
     var set={};set[id]=1;
@@ -203,9 +193,17 @@ var G=(function(){
   addEventListener('scroll',hideTip,{passive:true});
   d.addEventListener('keydown',function(e){if(e.key==='Escape'){hideTip();if(chainOn)setChain(null)}});
   function applyRows(){
-    $$('.g-act',g).forEach(function(r){r.classList.toggle('hid',!open[r.dataset.sid]||!types[r.dataset.ty])});
+    var rows=$$('.g-act',g),leaving=[],entering=[];
+    rows.forEach(function(r){var want=!(!open[r.dataset.sid]||!types[r.dataset.ty]),is=!r.classList.contains('hid');if(want&&!is)entering.push(r);if(!want&&is)leaving.push(r)});
     $$('.gt',g).forEach(function(b){b.setAttribute('aria-expanded',!!open[b.dataset.sid])});
-    drawDeps();renderList();
+    renderList();
+    var R=LXP.reduced()||!g.animate;
+    $$('path',svg).forEach(function(p){if(p.parentNode===svg)p.style.opacity=0});
+    function finish(){leaving.forEach(function(r){r.classList.add('hid')});entering.forEach(function(r){r.classList.remove('hid')});
+      if(!R)entering.forEach(function(r,i){r.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:320,delay:i*35,easing:'cubic-bezier(.3,0,0,1)',fill:'backwards'});var b=$('.bar',r);b&&b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:520,delay:120+i*35,easing:'cubic-bezier(.3,0,0,1)',fill:'backwards'})});
+      drawDeps(true)}
+    if(R||!leaving.length){finish();return}
+    var n=leaving.length;leaving.forEach(function(r,i){var a=r.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}],{duration:200,delay:(n-1-i)*20,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});a.onfinish=function(){a.cancel();if(--n===0)finish()}});
   }
   function toggle(sid,v){open[sid]=v===undefined?!open[sid]:v;applyRows()}
   $$('[data-all]').forEach(function(b){b.addEventListener('click',function(){var v=b.dataset.all==='open';Object.keys(open).forEach(function(k){open[k]=v});applyRows()})});
@@ -220,7 +218,7 @@ var G=(function(){
   $$('.seg button').forEach(function(b){b.addEventListener('click',function(){$$('.seg button').forEach(function(x){x.setAttribute('aria-checked',x===b)});var l=b.dataset.view==='list';list.hidden=!l;wrap.hidden=l;$('.g-hint').hidden=l;if(!l)drawDeps()})});
   renderList();
   // grow-in
-  if(!LXP.reduced()&&'IntersectionObserver' in window){g.classList.add('pre');var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){g.classList.remove('pre');io.disconnect();setTimeout(drawDeps,700)}},{threshold:.15});io.observe(g)}
+  if(!LXP.reduced()&&'IntersectionObserver' in window){g.classList.add('pre');var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){g.classList.remove('pre');io.disconnect();setTimeout(function(){drawDeps(true)},900)}},{threshold:.15});io.observe(g)}
   addEventListener('resize',function(){clearTimeout(G._r);G._r=setTimeout(drawDeps,120)});
   if(d.fonts&&d.fonts.ready)d.fonts.ready.then(drawDeps);
   setTimeout(drawDeps,50);
