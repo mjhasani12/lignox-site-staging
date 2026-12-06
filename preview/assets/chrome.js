@@ -123,11 +123,11 @@
     if (!m.items) { topHtml += '<li><a class="lx-top" href="' + href(m.href) + '"' + cur + ">" + m.label + "</a></li>"; return; }
     topHtml += '<li><button class="lx-top" type="button" aria-expanded="false" aria-controls="lx-mp-' + m.id + '" data-m="' + m.id + '"' + cur + ">" + (m.id === "360" ? '<span lang="en">LignoX 360</span>' : m.label) + chev + "</button></li>";
     var list = m.items.map(function (it, i) {
-      return '<a class="lx-mi" href="' + href(it.h) + '" data-i="' + i + '"><span class="t">' + it.t + chip(it.st) + '</span><span class="d">' + it.d + "</span></a>";
+      return '<a class="lx-mi" style="--i:' + (i + 1) + '" href="' + href(it.h) + '" data-i="' + i + '"><span class="t">' + it.t + chip(it.st) + '</span><span class="d">' + it.d + "</span></a>";
     }).join("");
     panels += '<div class="lx-mpanel" id="lx-mp-' + m.id + '" data-m="' + m.id + '" role="region" aria-label="' + m.label + '">' +
       '<div class="lx-mlist"><div class="lx-mhead"><b>' + m.label + '</b><a class="xs" href="' + href(m.href) + '" style="color:#D9B98A">صفحه ' + m.label + ' ←</a></div>' + list +
-      '<a class="lx-mfoot" href="' + href(m.foot.h) + '">' + m.foot.t + " ←</a></div>" +
+      '<a class="lx-mfoot" style="--i:' + (m.items.length + 1) + '" href="' + href(m.foot.h) + '">' + m.foot.t + " ←</a></div>" +
       '<div class="lx-mprev" aria-hidden="true"></div></div>';
   });
   var logo = '<img class="l-light" src="' + IMG + 'v3/img/logo-light.webp" width="320" height="104" alt="LignoX">' +
@@ -196,14 +196,20 @@
     pv.innerHTML = '<div class="viz">' + (VIZ[it.v] || VIZ.map)(it) + "</div><h4>" + it.t + " " + chip(it.st) + "</h4><p>" + it.d + '</p><span class="go">ورود ←</span>';
     var im = pv.querySelector("img[data-src]"); if (im) { im.src = im.getAttribute("data-src"); }
   }
+  var order = MENUS.map(function (m) { return m.id; });
   function openMenu(id, focusFirst) {
     clearTimeout(tClose);
     if (openId === id) { if (focusFirst) focusItem(0); return; }
-    openId = id;
+    var prev = openId; openId = id;
+    var dirL = prev && order.indexOf(id) < order.indexOf(prev);
     tops.forEach(function (b) { if (b.hasAttribute("data-m")) b.setAttribute("aria-expanded", b.getAttribute("data-m") === id ? "true" : "false"); });
     mega.querySelectorAll(".lx-mpanel").forEach(function (p) {
-      var on = p.getAttribute("data-m") === id; p.classList.toggle("is-on", on);
+      var on = p.getAttribute("data-m") === id; p.classList.toggle("is-on", on); p.classList.toggle("from-l", on && !!dirL);
       if (on && !p.querySelector(".lx-mprev").innerHTML) preview(p, 0);
+      if (on) {
+        if (!prev) { mega.style.transition = "none"; mega.style.setProperty("--mh", p.offsetHeight + "px"); void mega.offsetHeight; mega.style.transition = ""; }
+        else mega.style.setProperty("--mh", p.offsetHeight + "px");
+      }
     });
     mega.classList.add("is-on"); hd.classList.add("is-open"); scrim.classList.add("is-on"); hd.classList.remove("is-hidden");
     homeInd();
@@ -256,6 +262,9 @@
   scrim.addEventListener("click", function () { closeMenu(); });
   doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && openId) closeMenu(true); });
 
+  bar.addEventListener("pointermove", function (e) { var r = bar.getBoundingClientRect(); bar.style.setProperty("--mx", (e.clientX - r.left) + "px"); bar.style.setProperty("--my", (e.clientY - r.top) + "px"); });
+  var demoBtn = hd.querySelector(".lx-demo-d"); demoBtn.setAttribute("data-magnetic", ".22");
+  if (window.LX && LX.magnetic) LX.magnetic(demoBtn, .22);
   /* header scroll state (P8) */
   var lastY = scrollY, ticking = false;
   function onScroll() {
