@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ایجنت‌های هوشمند — Playground نمایشی | LignoX</title>
+<meta name="description" content="ایجنت‌های فروش، تولید، انبار و تأمین LignoX را در یک محیط نمایشی با داده‌های فرضی امتحان کنید: پرسش، مراحل تحلیل، جدول و نمودار، و تأیید انسانی.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D1316">
+<link rel="icon" href="../../favicon.ico">
+<link rel="preload" href="../../assets/fonts/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/lx3.css">
+<link rel="stylesheet" href="pv-base.css">
+<link rel="stylesheet" href="agents.css">
+<script src="../assets/motion.js" defer></script>
+<script src="../assets/chrome.js" defer data-page="agents"></script>
+<script type="module" src="agents.js"></script>
+</head>
+<body class="pv pv-dark ag" data-page="agents">
+<a class="pv-skip" href="#main">رفتن به محتوای اصلی</a>
+<header class="pv-fallback-head" data-pv-fallback>
+  <div class="pv-wrap-wide in">
+    <a href="../" aria-label="LignoX — خانه"><img src="../../assets/v3/img/logo-light.webp" alt="LignoX" width="112" height="28"></a>
+    <nav aria-label="پیش‌نمایش"><a href="../">خانه</a><a href="./" aria-current="page">ایجنت‌ها</a><a href="../360/">LignoX 360</a><a href="../results/">نتایج</a></nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="ag-hero">
+    <div class="pv-wrap-wide ag-hero__in">
+      <div class="ag-hero__text">
+        <span class="pv-eyebrow">ایجنت‌های هوشمند LignoX</span>
+        <h1>ایجنت پیشنهاد می‌دهد؛ <span class="gold">انسان تصمیم می‌گیرد.</span></h1>
+        <p class="lead">یک ایجنت را انتخاب کنید، پرسش بفرستید و ببینید چگونه داده‌ها را می‌خواند، تحلیل می‌کند، نتیجه را با جدول و نمودار نشان می‌دهد و پیش از هر اقدام، تأیید شما را می‌خواهد.</p>
+      </div>
+      <ol class="ag-gov" aria-label="روند حاکمیت ایجنت">
+        <li><span class="ag-gov__i" aria-hidden="true">۱</span><b>تحلیل</b><small>روی داده‌های ثبت‌شده</small></li>
+        <li><span class="ag-gov__i" aria-hidden="true">۲</span><b>پیشنهاد</b><small>با دلیل و منبع داده</small></li>
+        <li><span class="ag-gov__i" aria-hidden="true">۳</span><b>تأیید انسانی</b><small>هیچ اقدامی خودکار اجرا نمی‌شود</small></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ag-play" aria-labelledby="pg-title">
+    <div class="pv-wrap-wide">
+      <div class="ag-play__bar">
+        <h2 id="pg-title" class="ag-play__title">Playground ایجنت‌ها</h2>
+        <div class="pv-demo-banner" role="note"><span class="dot" aria-hidden="true"></span><b>محیط نمایشی — داده‌های فرضی</b><span>بدون اتصال به سیستم واقعی؛ هیچ داده‌ای ارسال یا ذخیره نمی‌شود.</span></div>
+      </div>
+
+      <div class="ag-grid">
+        <!-- agent picker -->
+        <aside class="ag-side" aria-label="انتخاب ایجنت">
+          <div class="ag-pick" role="tablist" aria-label="ایجنت‌ها" id="agentTabs"></div>
+          <div class="ag-sugg">
+            <h3 class="ag-h">پرسش‌های پیشنهادی</h3>
+            <div id="suggestions" class="ag-sugg__list"></div>
+          </div>
+        </aside>
+
+        <!-- chat -->
+        <section class="ag-chat" aria-label="پنجره گفتگو">
+          <header class="ag-chat__head" id="chatHead"></header>
+          <div class="ag-proc-mobile" id="procMobile"></div>
+          <div class="ag-log" id="log" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
+          <form class="ag-input" id="form" autocomplete="off">
+            <label class="sr-only" for="q">پرسش خود را بنویسید</label>
+            <input id="q" name="q" type="text" maxlength="160" placeholder="پرسش خود را بنویسید… (فقط سناریوهای نمایشی)">
+            <button class="pv-btn pv-btn--primary" type="submit" id="send">ارسال <span class="arr" aria-hidden="true">←</span></button>
+          </form>
+        </section>
+
+        <!-- live process -->
+        <aside class="ag-proc" aria-label="فرایند زنده">
+          <h3 class="ag-h">فرایند زنده</h3>
+          <ol class="ag-steps" id="steps"><li class="idle">پرسشی ارسال نشده است.</li></ol>
+          <h3 class="ag-h">منابع داده (نمایشی)</h3>
+          <div class="ag-src" id="sources"></div>
+          <h3 class="ag-h">گزارش اقدام‌ها</h3>
+          <ol class="ag-actlog" id="actlog"><li class="idle">هنوز اقدامی تأیید یا رد نشده است.</li></ol>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="ag-cards" aria-labelledby="cards-title">
+    <div class="pv-wrap-wide">
+      <h2 id="cards-title">هر ایجنت چه می‌کند و کجا متوقف می‌شود</h2>
+      <p class="sub">وضعیت هر ایجنت از فهرست قابلیت‌های تأییدشده LignoX آمده است. ایجنت‌های «در حال توسعه» هنوز محصول عملیاتی نیستند.</p>
+      <div class="ag-cards__grid" id="agentCards"></div>
+    </div>
+  </section>
+
+  <section class="ag-cta">
+    <div class="pv-wrap-wide ag-cta__in">
+      <div>
+        <h2>این تجربه را روی داده سازمان خودتان ببینید</h2>
+        <p>در جلسه دمو، ایجنت‌ها و ماژول‌های عملیاتی LignoX را با سناریوهای واقعی شما بررسی می‌کنیم.</p>
+      </div>
+      <div class="ag-cta__btns">
+        <a class="pv-btn pv-btn--primary" href="../../contact/">درخواست دمو <span class="arr" aria-hidden="true">←</span></a>
+        <a class="pv-btn pv-btn--ghost" href="../360/">ارزیابی سازمان با LignoX 360</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="pv-modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="pv-modal__box" id="mBox"></div>
+</div>
+
+<footer class="pv-fallback-foot" data-pv-fallback><div class="pv-wrap-wide">LignoX — پیش‌نمایش تعاملی فاز ۲ · داده‌های این صفحه فرضی است.</div></footer>
+</body>
+</html>
