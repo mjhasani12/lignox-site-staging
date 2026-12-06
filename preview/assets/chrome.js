@@ -140,7 +140,7 @@
     '<nav class="lx-nav" aria-label="ناوبری اصلی"><ul class="lx-menu">' + topHtml + '<span class="lx-ind" aria-hidden="true"></span></ul></nav>' +
     '<div class="lx-actions"><a class="btn btn-primary btn-sm lx-demo-d" href="' + demo + '">درخواست دمو</a>' +
     '<button class="lx-burger" type="button" aria-expanded="false" aria-controls="lx-sheet" aria-label="باز کردن منو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div>' +
-    '<div class="lx-mega" id="lx-mega">' + panels + "</div></div>";
+    '<div class="lx-mega s-dark" id="lx-mega">' + panels + "</div></div>";
   var skip = doc.createElement("a"); skip.className = "skip-link"; skip.href = "#main"; skip.textContent = "پرش به محتوای اصلی";
   var scrim = doc.createElement("div"); scrim.className = "lx-scrim"; scrim.setAttribute("aria-hidden", "true");
   doc.body.insertBefore(scrim, doc.body.firstChild);
@@ -149,7 +149,7 @@
 
   /* ---------------- mobile sheet ---------------- */
   var sh = doc.createElement("div");
-  sh.className = "lx-sheet"; sh.id = "lx-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", "منوی اصلی"); sh.inert = true;
+  sh.className = "lx-sheet s-dark"; sh.id = "lx-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", "منوی اصلی"); sh.inert = true;
   var sb = MENUS.map(function (m) {
     var cur = m.id === page ? ' aria-current="page"' : "";
     if (!m.items) return '<a class="lx-sl" href="' + href(m.href) + '"' + cur + ">" + m.label + "</a>";
@@ -164,7 +164,7 @@
 
   /* ---------------- footer ---------------- */
   var ft = doc.createElement("footer");
-  ft.className = "lx-ft"; ft.setAttribute("role", "contentinfo");
+  ft.className = "lx-ft s-dark"; ft.setAttribute("role", "contentinfo");
   function col(title, links) { return "<div><h2>" + title + "</h2><ul>" + links.map(function (l) { return '<li><a href="' + href(l[1]) + '">' + l[0] + "</a></li>"; }).join("") + "</ul></div>"; }
   ft.innerHTML = '<div class="wrap wrap-wide"><div class="lx-ft-grid"><div class="lx-ft-brand"><img src="' + IMG + 'v3/img/logo-light.webp" width="320" height="104" alt="LignoX" loading="lazy"><p>هوشمندی سازمانی، فراتر از ERP — از دل کارخانه، برای سازمان‌هایی که می‌خواهند بر پایه داده تصمیم بگیرند.</p></div>' +
     col("محصول", [["پلتفرم", "platform/"], ["نقشه اکوسیستم", "platform/#map"], ["ایجنت‌ها", "agents/"]]) +
