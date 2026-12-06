@@ -1,3 +1,274 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LignoX 3.0 — پیش‌نمایش</title><link rel="stylesheet" href="assets/lx3.css"></head>
-<body data-page="home"><main id="main"><section class="sec s-dark" style="min-height:80svh;padding-top:160px"><div class="atmo"></div><div class="wrap" style="position:relative"><h1 class="display">هوشمندی سازمانی، فراتر از ERP</h1><p class="lead mt-2">پیش‌نمایش در حال ساخت است…</p></div></section></main>
-<script src="assets/motion.js" defer></script><script src="assets/chrome.js" defer></script></body></html>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>LignoX — هوشمندی سازمانی، فراتر از ERP (پیش‌نمایش ۳٫۰)</title>
+<meta name="description" content="پلتفرمی یکپارچه برای مدیریت، برنامه‌ریزی، تحلیل و هوشمندسازی سازمان‌ها.">
+<meta name="theme-color" content="#0D1316">
+<link rel="icon" href="../favicon.ico">
+<link rel="preload" href="../assets/fonts/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/lx3.css">
+<link rel="stylesheet" href="assets/home.css">
+</head>
+<body data-page="home">
+<main id="main">
+
+<!-- ============ HERO: living ecosystem ============ -->
+<section class="hero s-dark" aria-labelledby="hero-title">
+  <div class="atmo" aria-hidden="true"></div>
+  <div class="wrap wrap-wide hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow en" lang="en">Agentic Enterprise Intelligence System</p>
+      <h1 id="hero-title" class="display">هوشمندی سازمانی، <span class="grad-text">فراتر از ERP</span></h1>
+      <p class="lead">پلتفرمی یکپارچه برای مدیریت، برنامه‌ریزی، تحلیل و هوشمندسازی سازمان‌ها.</p>
+      <div class="row hero-cta">
+        <a class="btn btn-primary btn-lg" data-magnetic=".3" href="platform/">کشف پلتفرم <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="agents/#playground">تجربه ایجنت‌های هوشمند</a>
+        <a class="btn btn-quiet btn-lg" href="../contact/">درخواست دمو</a>
+      </div>
+    </div>
+    <figure class="eco" id="eco" aria-labelledby="eco-cap">
+      <span class="st st-demo demo-flag">داده نمایشی</span>
+      <div class="eco-stage">
+        <svg class="eco-svg" id="eco-svg" role="img" aria-label="نقشه زنده: سفارش مشتری، برنامه‌ریزی، تولید، انبار، تأمین، مهندسی محصول، داده مدیریتی و ایجنت‌ها روی یک داده مشترک"></svg>
+        <div class="eco-tip" id="eco-tip" role="tooltip" hidden></div>
+      </div>
+      <div class="eco-hud">
+        <div class="eco-order" aria-live="polite">
+          <div class="eo-head"><span class="mono">LX-1044</span><b id="eo-status">ثبت سفارش</b></div>
+          <ol class="eo-stages" id="eo-stages"><li>ثبت</li><li>تأمین مواد</li><li>در تولید</li><li>آماده تحویل</li></ol>
+        </div>
+        <div class="eco-decision" id="eco-decision" hidden>
+          <p><b>ایجنت تولید (نمایشی):</b> سفارش LX-1044 یک روز در خطر تأخیر است. پیشنهاد: اضافه‌کار ۴ ساعته رنگ‌کاری.</p>
+          <div class="row"><button type="button" class="btn btn-primary btn-sm" data-dec="ok">تأیید مدیر</button><button type="button" class="btn btn-ghost btn-sm" data-dec="no">رد</button></div>
+        </div>
+        <button type="button" class="eco-play" id="eco-play" aria-pressed="false">توقف جریان</button>
+      </div>
+      <figcaption id="eco-cap" class="sr-only">نمایش زنده و ساختگی مسیر یک سفارش بین واحدهای سازمان. روی هر بخش بروید یا ضربه بزنید تا توضیح آن را ببینید.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ STORY: scattered → integrated → intelligence ============ -->
+<section class="sec story-sec" id="story" aria-labelledby="story-title">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow">از پراکندگی تا هوشمندی</p>
+      <h2 id="story-title">داستان هر سازمانی که می‌خواهد بهتر تصمیم بگیرد</h2>
+    </header>
+    <div class="story" id="story-box">
+      <div class="story-steps">
+        <article class="story-step" data-s="0">
+          <span class="n">۰۱ / ۰۵</span>
+          <h3>اطلاعات سازمان پراکنده است</h3>
+          <p>سفارش در یک فایل، موجودی در ذهن انباردار، وضعیت تولید در پیام‌ها. دلیل تأخیر یک سفارش معمولاً جای دیگری از سازمان پنهان است.</p>
+          <div class="story-mini" aria-hidden="true"><div class="mini mini-0"><span>Excel</span><span>پیام‌ها</span><span>کاغذ</span><span>تلفن</span><span>حدس</span></div></div>
+        </article>
+        <article class="story-step" data-s="1">
+          <span class="n">۰۲ / ۰۵</span>
+          <h3>LignoX داده و عملیات را یکپارچه می‌کند</h3>
+          <p>سفارش، مهندسی محصول، برنامه، مواد، تولید و انبار روی یک داده مشترک؛ هر واحد همان واقعیتی را می‌بیند که بقیه می‌بینند. <a href="platform/#map">نقشه پلتفرم</a></p>
+          <div class="story-mini" aria-hidden="true"><div class="mini mini-1"><i></i><i></i><i></i><i></i><b>LignoX</b></div></div>
+        </article>
+        <article class="story-step" data-s="2">
+          <span class="n">۰۳ / ۰۵</span>
+          <h3>سازمان وضعیت خود را می‌بیند</h3>
+          <p>تحویل، ظرفیت و مواد در یک نگاه؛ گلوگاه پیش از آنکه به تأخیر تبدیل شود دیده می‌شود.</p>
+          <div class="story-mini" aria-hidden="true"><div class="mini mini-2"><span><b>۸۷٪</b>تحویل به‌موقع</span><span><b>۳</b>در خطر</span><span><b>۹۴٪</b>بار رنگ‌کاری</span></div></div>
+        </article>
+        <article class="story-step" data-s="3">
+          <span class="n">۰۴ / ۰۵</span>
+          <h3>مدیر آگاهانه تصمیم می‌گیرد</h3>
+          <p>سیستم و ایجنت‌ها تحلیل و پیشنهاد می‌دهند؛ تصمیم و تأیید همیشه با انسان است.</p>
+          <div class="story-mini" aria-hidden="true"><div class="mini mini-3">پیشنهاد: اضافه‌کار ۴ ساعته رنگ‌کاری <em>تأیید انسانی</em></div></div>
+        </article>
+        <article class="story-step" data-s="4">
+          <span class="n">۰۵ / ۰۵</span>
+          <h3>آمادگی برای <bdi lang="en">AEIS</bdi></h3>
+          <p>سازمانی که داده یکپارچه و تصمیم شفاف دارد، آماده هوشمندی سازمانی مبتنی بر ایجنت است. <span class="st st-vision">چشم‌انداز توسعه</span></p>
+          <div class="story-mini" aria-hidden="true"><div class="mini mini-4">داده ← تحلیل ← پیشنهاد ← تأیید ← اقدام</div></div>
+        </article>
+      </div>
+      <div class="story-stage" aria-hidden="true">
+        <div class="ss" id="ss" data-s="0">
+          <div class="ss-rail"><i id="ss-fill"></i></div>
+          <span class="frag" style="--x:-34%;--y:-30%;--r:-9deg;--cx:-24%;--cy:-22%">Excel</span>
+          <span class="frag" style="--x:30%;--y:-34%;--r:7deg;--cx:24%;--cy:-22%">پیام‌ها</span>
+          <span class="frag" style="--x:-38%;--y:8%;--r:6deg;--cx:-32%;--cy:6%">کاغذ</span>
+          <span class="frag" style="--x:34%;--y:14%;--r:-6deg;--cx:32%;--cy:6%">تلفن</span>
+          <span class="frag" style="--x:-12%;--y:34%;--r:10deg;--cx:-16%;--cy:30%">حدس</span>
+          <span class="frag" style="--x:20%;--y:38%;--r:-12deg;--cx:16%;--cy:30%">فایل‌های جدا</span>
+          <div class="ss-core"><img src="../assets/v3/img/logo-dark.webp" width="320" height="104" alt="" loading="lazy"><span>یک داده مشترک</span></div>
+          <div class="ss-dash">
+            <div class="ss-k"><b data-k="87">۸۷٪</b><span>تحویل به‌موقع</span></div>
+            <div class="ss-k"><b data-k="3">۳</b><span>سفارش در خطر</span></div>
+            <div class="ss-k warn"><b data-k="94">۹۴٪</b><span>بار رنگ‌کاری</span></div>
+            <svg class="ss-spark" viewBox="0 0 300 60" preserveAspectRatio="none"><path d="M300 40 L250 34 L200 38 L150 24 L100 28 L50 14 L0 18" fill="none" stroke="#BD9055" stroke-width="2.5"/></svg>
+            <span class="st st-demo">داده نمایشی</span>
+          </div>
+          <div class="ss-dec">
+            <p class="xs muted">پیشنهاد ایجنت تولید · نمایشی</p>
+            <b>اضافه‌کار ۴ ساعته رنگ‌کاری برای ۳ سفارش در خطر</b>
+            <div class="ss-dec-row"><span class="pill ok">تأیید انسانی</span><span class="pill">رد</span><span class="pill">بررسی بیشتر</span></div>
+          </div>
+          <div class="ss-aeis">
+            <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="86" fill="none" stroke="#BD9055" stroke-dasharray="6 7" class="ss-spin"/></svg>
+            <span style="--a:0">داده</span><span style="--a:1">تحلیل</span><span style="--a:2">پیشنهاد</span><span style="--a:3">تأیید انسان</span><span style="--a:4">اقدام</span>
+            <b lang="en">AEIS</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUCT EXPERIENCE: path of an order (sticky) ============ -->
+<section class="path s-dark" id="path" aria-labelledby="path-title">
+  <div class="path-track" id="path-track">
+    <div class="path-pin">
+      <div class="wrap wrap-wide">
+        <header class="path-head">
+          <p class="eyebrow">تجربه تعاملی محصول</p>
+          <h2 id="path-title">مسیر یک سفارش در LignoX</h2>
+        </header>
+        <div class="path-rail" id="path-rail" style="--p:0">
+          <div class="pr-line" aria-hidden="true"><i></i></div>
+          <ol class="pr-nodes" id="pr-nodes"></ol>
+        </div>
+        <div class="path-body">
+          <div class="path-now" id="path-now" aria-live="polite"></div>
+          <figure class="frame path-frame" id="path-frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="pf-imgs" id="pf-imgs"></div>
+            <span class="st st-real demo-flag">تصویر واقعی · داده نمایشی</span>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ORDER SIMULATOR ============ -->
+<section class="sec s-paper" id="simulator" aria-labelledby="sim-title">
+  <div class="wrap wrap-wide">
+    <header class="sec-head-row">
+      <div class="sec-head">
+        <p class="eyebrow">خودتان امتحان کنید</p>
+        <h2 id="sim-title">شبیه‌ساز کارخانه نمونه</h2>
+        <p class="lead">یک سفارش ثبت کنید، کسری مواد را ببینید، اضافه‌کار بدهید و ببینید تاریخ تحویل چطور تغییر می‌کند. منطق همان زنجیره سفارش ← مواد ← برنامه ← ایستگاه است.</p>
+      </div>
+      <span class="st st-demo">داده ساختگی · فقط در مرورگر شما</span>
+    </header>
+    <div id="sim-root" class="sim-root"><noscript>برای شبیه‌ساز، جاوااسکریپت لازم است.</noscript></div>
+  </div>
+</section>
+
+<!-- ============ AGENTS teaser ============ -->
+<section class="sec s-dark agents-sec" aria-labelledby="ag-title">
+  <div class="atmo" aria-hidden="true"></div>
+  <div class="wrap split" style="position:relative">
+    <div>
+      <p class="eyebrow">ایجنت‌های هوشمند</p>
+      <h2 id="ag-title">ایجنت پیشنهاد می‌دهد؛ انسان تصمیم می‌گیرد.</h2>
+      <p class="lead mt-2">ایجنت‌ها داده سفارش، برنامه و مواد را می‌خوانند، گام‌های تحلیل را نشان می‌دهند و اقدام پیشنهادی را برای تأیید به مسئول می‌سپارند.</p>
+      <ul class="ag-list mt-3">
+        <li><b>ایجنت فروش</b><span class="st st-beta">آزمایشی</span></li>
+        <li><b>ایجنت تولید</b><span class="st st-dev">در حال توسعه</span></li>
+        <li><b>ایجنت انبار</b><span class="st st-dev">در حال توسعه</span></li>
+        <li><b>ایجنت تأمین</b><span class="st st-dev">در حال توسعه</span></li>
+      </ul>
+      <a class="btn btn-primary mt-4" href="agents/#playground">ورود به Agent Playground <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+    </div>
+    <div class="agchat" id="agchat" data-reveal>
+      <span class="st st-demo demo-flag">Sandbox نمایشی</span>
+      <div class="ac-head"><span class="ac-av" aria-hidden="true">ت</span><b>ایجنت تولید</b><span class="st st-dev">در حال توسعه</span></div>
+      <div class="ac-msg me">کدام سفارش‌ها در معرض تأخیر هستند؟</div>
+      <ol class="ac-steps" id="ac-steps">
+        <li>خواندن ۲۴ سفارش باز</li>
+        <li>مقایسه موعدها با برنامه ظرفیت</li>
+        <li>بررسی کسری مواد</li>
+        <li>آماده‌سازی پیشنهاد</li>
+      </ol>
+      <div class="ac-out">
+        <table class="ac-tbl"><thead><tr><th>سفارش</th><th>مرحله</th><th>علت</th><th>تأخیر</th></tr></thead>
+          <tbody><tr><td class="mono">LX-1031</td><td>اسکلت‌سازی</td><td>کسری راش</td><td>۲ روز</td></tr><tr><td class="mono">LX-1044</td><td>رنگ‌کاری</td><td>صف ایستگاه</td><td>۱ روز</td></tr><tr><td class="mono">LX-1052</td><td>رویه‌کوبی</td><td>منتظر تأیید</td><td>۱ روز</td></tr></tbody></table>
+        <div class="ac-act"><span>اقدام پیشنهادی: اضافه‌کار ۴ ساعته رنگ‌کاری · پیگیری خرید راش</span><span class="pill ok">در انتظار تأیید انسان</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENGINEERING & TECHNOLOGY teaser ============ -->
+<section class="sec" aria-labelledby="eng-title">
+  <div class="wrap split">
+    <figure class="frame eng-frame" style="--ar:1600/1033">
+      <img src="../assets/v3/media/views3d-800.webp" srcset="../assets/v3/media/views3d-800.webp 800w, ../assets/v3/media/views3d-1600.webp 1600w" sizes="(max-width:1080px) 100vw, 680px" width="1600" height="1033" alt="نمای واقعی موتور طراحی LignoX با نماهای سه‌بعدی محصول" loading="lazy" decoding="async">
+      <span class="st st-real demo-flag">تصویر واقعی</span>
+    </figure>
+    <div>
+      <p class="eyebrow">مهندسی و فناوری</p>
+      <h2 id="eng-title">از مدل محصول تا ایستگاه، روی زیرساخت خود سازمان</h2>
+      <p class="lead mt-2">BOM و مسیر تولید، مستندات فنی و نمایشگر سه‌بعدی همین حالا در LignoX کار می‌کنند؛ هسته طراحی و موتور نقشه‌ساز در حال توسعه‌اند.</p>
+      <ul class="eng-list mt-3">
+        <li>محصول، مسیر تولید و BOM <span class="st st-live">فعال</span></li>
+        <li>مستندات فنی محصول <span class="st st-live">فعال</span></li>
+        <li>نمایشگر سه‌بعدی و AR <span class="st st-live">فعال</span></li>
+        <li>استقرار روی سرور داخلی، دسترسی و پشتیبان <span class="st st-live">فعال</span></li>
+        <li>هسته طراحی سه‌بعدی و موتور نقشه‌ساز <span class="st st-dev">در حال توسعه</span></li>
+      </ul>
+      <a class="btn btn-ghost mt-4" href="platform/#node-design">موتور طراحی در نقشه پلتفرم</a>
+    </div>
+  </div>
+  <div class="wrap mt-5">
+    <div class="reg" data-reveal>
+      <div class="kpi"><b data-count="18">۱۸</b><span>قابلیت فعال</span></div>
+      <div class="kpi"><b data-count="1">۱</b><span>قابلیت آزمایشی</span></div>
+      <div class="kpi"><b data-count="5">۵</b><span>در حال توسعه</span></div>
+      <div class="kpi"><b data-count="1">۱</b><span>چشم‌انداز (AEIS)</span></div>
+      <p class="xs muted reg-src">شمارش از رجیستری رسمی قابلیت‌های LignoX (نسخه ۱۴۰۵، بازبینی ۱۵ آذر ۱۴۰۵). قابلیت‌های تأییدنشده شمرده و نمایش داده نمی‌شوند.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TWO INDEPENDENT PATHS ============ -->
+<section class="sec s-tint" aria-labelledby="paths-title">
+  <div class="wrap">
+    <header class="sec-head center"><p class="eyebrow">دو مسیر مستقل</p><h2 id="paths-title">از شناخت سازمان شروع کنید</h2><p class="lead">لازم نیست اول نرم‌افزار انتخاب کنید. می‌توانید سازمان را بسنجید یا با مشاور مسیر بهبود را طراحی کنید — هر کدام جدا.</p></header>
+    <div class="grid g-2 paths-grid">
+      <a class="card path-card" data-glow data-vt="lx-path-360" href="360/" data-reveal style="--i:0">
+        <div class="pc-viz pc-360" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--line-2)" stroke-width="8"/><circle cx="60" cy="60" r="46" fill="none" stroke="#BD9055" stroke-width="8" stroke-linecap="round" stroke-dasharray="190 289" transform="rotate(-90 60 60)" class="pc-ring"/></svg></div>
+        <p class="eyebrow en" lang="en">LignoX 360</p>
+        <h3>قبل از انتخاب نرم‌افزار، سازمان خود را بشناسید</h3>
+        <p>ارزیابی تطبیقی: پرسش‌ها بر اساس فعالیت‌های واقعی سازمان شما انتخاب می‌شوند و سؤال نامرتبط حذف می‌شود.</p>
+        <span class="more">شروع ارزیابی <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
+      </a>
+      <a class="card path-card" data-glow data-vt="lx-path-consulting" href="consulting/" data-reveal style="--i:1">
+        <div class="pc-viz pc-journey" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="eyebrow">مشاوره</p>
+        <h3>هر سازمانی می‌تواند بهتر از امروز عمل کند</h3>
+        <p>از شناخت مسئله تا طراحی و اجرای مسیر بهبود؛ مستقل از اینکه چه نرم‌افزاری انتخاب کنید.</p>
+        <span class="more">کشف مسیر تحول <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="sec s-dark cta-sec" aria-labelledby="cta-title">
+  <div class="atmo" aria-hidden="true"></div>
+  <div class="wrap center" style="position:relative">
+    <h2 id="cta-title">LignoX را روی سناریوی سازمان خودتان ببینید</h2>
+    <p class="lead mt-2" style="margin-inline:auto">در جلسه دمو، مسیر سفارش، برنامه‌ریزی و داشبورد را با نمونه‌ای نزدیک به کار شما مرور می‌کنیم.</p>
+    <div class="row mt-4" style="justify-content:center"><a class="btn btn-primary btn-lg" data-magnetic=".35" href="../contact/">درخواست دمو</a><a class="btn btn-ghost btn-lg" href="solutions/">از مسئله خود شروع کنید</a></div>
+  </div>
+</section>
+
+</main>
+<script src="assets/motion.js" defer></script>
+<script src="assets/chrome.js" defer></script>
+<script src="assets/order-sim.js" defer></script>
+<script src="assets/home.js" defer></script>
+</body>
+</html>
